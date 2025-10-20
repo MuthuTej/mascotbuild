@@ -1,0 +1,191 @@
+"use client";
+import React, { useState, useEffect, useRef } from "react";
+import HeroSprite from "@/components/Character/Character";
+import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+gsap.registerPlugin(ScrollTrigger);
+
+const spritesData = {
+  idle: { sprite: "/idle.png", width: 171, height: 217, frameCount: 4, fps: 6, scale: 2.2 },
+  speaking: { sprite: "/speaking.png", width: 171, height: 217, frameCount: 5, fps: 5, scale: 2.2 },
+  right_walking: { sprite: "/walking.png", width: 96, height: 127, frameCount: 9, fps: 10, scale: 1.2 },
+  left_walking: { sprite: "/leftwalk.png", width: 95, height: 127, frameCount: 8, fps: 10, scale: 1.2 },
+
+};
+
+const Page = () => {
+  const [currentSprite, setCurrentSprite] = useState(spritesData.idle);
+  const spriteRef = useRef(null);
+  const containerRef = useRef(null);
+
+  useEffect(() => {
+    const ctx = gsap.context(() => {
+      const cards = gsap.utils.toArray(".glass-card");
+
+      gsap.from(cards, {
+        y: 40,
+        autoAlpha: 0,
+        stagger: 0.12,
+        duration: 0.8,
+        ease: "power3.out",
+        scrollTrigger: {
+          trigger: containerRef.current,
+          start: "top 80%",
+        },
+      });
+
+      cards.forEach((card) => {
+        const tl = gsap.timeline({ paused: true });
+        tl.to(card, { y: -8, scale: 1.02, boxShadow: "0 20px 40px rgba(0,0,0,0.6)", duration: 0.35, ease: "power2.out" });
+
+        card.addEventListener("mouseenter", () => tl.play());
+        card.addEventListener("mouseleave", () => tl.reverse());
+      });
+    }, containerRef);
+
+    return () => ctx.revert();
+  }, []);
+  useEffect(() => {
+    const tl = gsap.timeline({
+      scrollTrigger: {
+        trigger: spriteRef.current,
+        start: "top 90%", // 10% from top triggers the timeline
+        toggleActions: "play none none none",
+      },
+      defaults: { ease: "linear" },
+    });
+
+    // Step 1: Idle
+    tl.to({}, { duration: 1.5, onStart: () => setCurrentSprite(spritesData.idle) });
+
+    // // Step 2: Move left to right while walking
+    tl.to(spriteRef.current, {
+      x: 300,
+      duration: 3,
+      onStart: () => setCurrentSprite(spritesData.right_walking),
+    });
+
+    // // Step 3: Speaking animation
+    tl.to({}, { duration: 2, onStart: () => setCurrentSprite(spritesData.speaking) });
+
+    // // Step 4: Idle
+    tl.to({}, { duration: 1.5, onStart: () => setCurrentSprite(spritesData.idle) });
+
+    // // Step 5: Move top to bottom while right_walking
+    tl.to(spriteRef.current, {
+      y: 300,
+      duration: 3,
+      onStart: () => setCurrentSprite(spritesData.right_walking),
+    });
+
+    // // Step 6: Idle
+    tl.to({}, { duration: 1.5, onStart: () => setCurrentSprite(spritesData.idle) });
+
+    // // Step 7: Move left to right again
+    tl.to(spriteRef.current, {
+      x: 600,
+      duration: 3,
+      onStart: () => setCurrentSprite(spritesData.right_walking),
+    });
+
+    // // Step 8: Idle at final position
+    tl.to({}, { duration: 1.5, onStart: () => setCurrentSprite(spritesData.idle) });
+    tl.to(spriteRef.current, {
+      x: 300,
+
+      duration: 3,
+      onStart: () => setCurrentSprite(spritesData.left_walking),
+    });
+    tl.to({}, { duration: 1.5, onStart: () => setCurrentSprite(spritesData.idle) });
+
+    return () => tl.kill();
+  }, []);
+
+  return (
+    <>
+      <div ref={containerRef} className="min-h-screen bg-black text-white p-6 sm:p-10 flex justify-center items-start">
+        <div className="w-full max-w-7xl grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          {/* Tile 1 - Profile */}
+          <article className="glass-card relative overflow-hidden rounded-3xl p-6 h-72 flex flex-col justify-between bg-gradient-to-br from-white/5 to-white/3 backdrop-blur-xl border border-white/6 shadow-lg">
+            <div className="flex items-center gap-4">
+              <div className="w-20 h-20 rounded-full bg-gradient-to-tr from-purple-600/40 to-blue-400/30 flex-shrink-0 flex items-center justify-center">
+                {/* placeholder avatar */}
+                <span className="text-sm">IMG</span>
+              </div>
+              <div>
+                <h3 className="font-bold text-lg">Client Name</h3>
+                <p className="text-sm text-white/70">3+ years using our platform</p>
+              </div>
+            </div>
+
+            <div className="mt-4 flex items-center justify-between">
+              <div>
+                <p className="text-3xl font-extrabold">72</p>
+                <p className="text-sm text-white/60">years old</p>
+              </div>
+              <div className="text-right">
+                <p className="text-3xl font-extrabold">80k</p>
+                <p className="text-sm text-white/60">saved</p>
+              </div>
+            </div>
+
+            <button className="mt-4 w-full py-2 rounded-full bg-white/6 hover:bg-white/8 border border-white/7">View details</button>
+          </article>
+
+          {/* Tile 2 - Heading */}
+          <section className="glass-card rounded-3xl p-6 h-72 flex flex-col justify-between bg-gradient-to-br from-white/4 to-white/2 backdrop-blur-xl border border-white/6 shadow-lg">
+            <div>
+              <h2 className="text-2xl sm:text-3xl font-extrabold">Plan your future with confidence</h2>
+              <p className="mt-3 text-sm text-white/70">Build a personalized retirement strategy, track progress and make smarter financial decisions — all in one simple, secure platform.</p>
+            </div>
+
+            <div className="self-start">
+              <span className="inline-block text-xs bg-white/10 px-3 py-1 rounded-full">Learn more</span>
+            </div>
+          </section>
+
+          {/* Tile 3 - Image big */}
+          <div className="glass-card rounded-3xl overflow-hidden h-72 bg-white/6 backdrop-blur-xl border border-white/6 shadow-lg flex items-center justify-center">
+            <div className="w-full h-full bg-cover bg-center" style={{ backgroundImage: "linear-gradient(130deg, rgba(0,0,0,0.25), rgba(0,0,0,0.35)), url('https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=800&q=60')" }}>
+              {/* decorative overlay */}
+            </div>
+          </div>
+
+          {/* Tile 4 - Bold text */}
+          <div className="glass-card rounded-3xl p-6 h-42 lg:h-72 flex items-center justify-center bg-gradient-to-br from-white/4 to-white/2 backdrop-blur-xl border border-white/6 shadow-lg">
+            <h3 className="text-2xl sm:text-3xl font-extrabold text-center">Your future is in good hands</h3>
+          </div>
+
+          {/* Tile 5 - CTA */}
+          <div className="glass-card rounded-3xl p-6 h-72 flex flex-col justify-between bg-gradient-to-br from-white/3 to-white/2 backdrop-blur-xl border border-white/6 shadow-lg">
+            <div>
+              <span className="text-xs uppercase px-3 py-1 rounded-full bg-white/8">join us today</span>
+              <h3 className="mt-4 text-2xl font-extrabold">First consultation is free</h3>
+              <p className="mt-3 text-sm text-white/70">Start with a free consultation to understand your needs and goals.</p>
+            </div>
+
+            <div>
+              <button className="mt-2 w-full py-3 rounded-full bg-white text-black font-bold shadow-sm">Contact me</button>
+            </div>
+          </div>
+
+          {/* Tile 6 - Decorative ring */}
+          <div className="glass-card rounded-3xl p-6 h-72 flex items-center justify-center bg-gradient-to-br from-white/6 to-white/3 backdrop-blur-xl border border-white/6 shadow-lg">
+            <div className="w-40 h-40 rounded-full border-4 border-white/10 flex items-center justify-center">
+              <div className="w-20 h-20 rounded-full bg-gradient-to-tr from-purple-500/30 to-blue-400/30 flex items-center justify-center">3D</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div
+        ref={spriteRef}
+        style={{ position: "absolute", top: 0, left: 0, width: "100px", height: "100px" }}
+      >
+        <HeroSprite sprites={[currentSprite]} active={true} />
+      </div>
+    </>
+  );
+};
+
+export default Page;
+
